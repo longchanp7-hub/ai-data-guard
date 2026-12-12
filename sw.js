@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'ai-data-guard-preview-';
-const CACHE = 'ai-data-guard-preview-v4';
+const CACHE = 'ai-data-guard-preview-v5';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));

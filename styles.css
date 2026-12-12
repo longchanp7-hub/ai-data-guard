@@ -131,3 +131,33 @@ tr:last-child td { border-bottom: 0; }
 }
 .simple-step b { display: block; font-size: 12px; }
 .simple-step small { display: block; color: var(--muted); margin-top: 4px; font-size: 10px; line-height: 1.45; }
+
+/* v0.2.0: keep the demo and its current step together. */
+.demo-shell { width: min(100%, 720px); padding-bottom: 24px; }
+.demo-shell .topbar { position: static; align-items: flex-start; padding-top: max(16px, env(safe-area-inset-top)); }
+.demo-shell .action-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 10px 0 12px; }
+.demo-shell .action-card { min-width: 0; min-height: 56px; padding: 8px 10px; border-radius: 12px; }
+.demo-shell .action-card[aria-pressed="true"] { border-color: var(--accent-2); }
+.demo-shell .action-card.next-step { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.demo-shell button:disabled { opacity: .6; cursor: not-allowed; }
+.demo-shell button:focus-visible, .demo-shell summary:focus-visible,.demo-shell .table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.demo-shell .step-status { min-height: 2.6em; margin-bottom: 8px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.demo-shell table { min-width: 0; }
+.demo-shell caption { text-align: left; padding: 8px 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.demo-shell td, .demo-shell th { padding: 7px 8px; }
+.demo-shell .draft-note { margin-top: 8px; }
+.demo-shell .result-box[hidden] { display: none; }
+.demo-shell summary { color: var(--text); cursor: pointer; }
+.demo-shell details[open] summary { margin-bottom: 12px; }
+@media (max-width: 420px) {
+  .demo-shell .action-grid { gap: 5px; }
+  .demo-shell .action-card { display: grid; justify-content: start; gap: 3px; min-height: 68px; padding: 6px; }
+  .demo-shell .action-icon { width: 20px; height: 20px; border-radius: 5px; font-size: 12px; }
+  .demo-shell .action-card b { font-size: 11px; }
+  .demo-shell .action-card small { margin-top: 1px; font-size: 9px; }
+  .demo-shell .demo-card { padding: 10px; }
+  .demo-shell h2 { font-size: 20px; }
+  .demo-shell .topbar { gap: 8px; }
+  .demo-shell .status-pill { font-size: 10px; padding: 6px 8px; }
+  .demo-shell td, .demo-shell th { padding: 6px 4px; }
+}

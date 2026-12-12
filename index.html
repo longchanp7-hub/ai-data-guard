@@ -6,178 +6,57 @@
   <meta name="theme-color" content="#0b0d10" />
   <meta name="color-scheme" content="dark" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none';" />
-  <title>AI Data Guard</title>
+  <title>AI Data Guard｜架空データで試す</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell demo-shell" id="top">
     <header class="topbar">
-      <div>
-        <div class="eyebrow">むずかしいAI設定は不要</div>
-        <h1>AI Data Guard</h1>
-      </div>
-      <button class="status-pill" id="modeButton" type="button" aria-label="現在のモード">
-        <span class="status-dot"></span>
-        安全プレビュー
-      </button>
+      <div><div class="eyebrow">安全なAI相談の練習</div><h1>AI Data Guard</h1></div>
+      <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>v0.2.0 プレビュー</span>
     </header>
-
     <main>
-      <section class="warning-card">
-        <div class="warning-icon">!</div>
-        <div>
-          <strong>いまは公開プレビュー版です</strong>
-          <p>実際の顧客名・売上・仕入・未収金などは入れないでください。ここでは架空データだけで操作感を確認できます。</p>
-        </div>
+      <section class="warning-card" aria-labelledby="privacy-title">
+        <div class="warning-icon" aria-hidden="true">!</div>
+        <div><strong id="privacy-title">架空データ専用です</strong><p>実データ・ファイルは入力できません。外部AIへの接続やデータ送信も行いません。</p></div>
       </section>
-
-      <section class="persona-card">
-        <div class="label">このアプリを使う人</div>
-        <h2>ExcelとPowerPointが使えればOK</h2>
-        <div class="persona-list">
-          <span>Excelで関数を使う</span>
-          <span>PowerPointを使う</span>
-          <span>AIの細かい設定はしない</span>
-        </div>
-        <p>AGENTS.md、API、JSON、モデル設定などを知らなくても、画面の順番どおりに進めれば安全側になる設計にします。</p>
-      </section>
-
-      <section class="hero-card">
-        <div class="shield-wrap" aria-hidden="true">
-          <div class="shield">✓</div>
-        </div>
-        <div>
-          <div class="label">安全の基本</div>
-          <h2>危ないデータは、AIへ送る前に止める</h2>
-          <p>利用者に判断を任せるのではなく、アプリが先に機密情報を見つけて、送ってよい形へ変換します。</p>
-        </div>
-        <div class="metrics">
-          <div><span>AIの設定</span><b>不要</b></div>
-          <div><span>外部送信</span><b>自動停止</b></div>
-          <div><span>実データ</span><b>端末内</b></div>
-        </div>
-      </section>
-
-      <section class="steps-card">
-        <div class="section-head">
-          <div>
-            <div class="label">使い方</div>
-            <h3>基本は4ステップだけ</h3>
-          </div>
-          <span class="mini-badge">DEMO</span>
-        </div>
-
-        <div class="simple-steps">
-          <div class="simple-step">
-            <span class="step-no">1</span>
-            <div><b>Excelを選ぶ</b><small>本番版ではPC内のファイルを開きます</small></div>
-          </div>
-          <div class="simple-step">
-            <span class="step-no">2</span>
-            <div><b>危ない情報を自動チェック</b><small>名前・電話番号・金額などを見つけます</small></div>
-          </div>
-          <div class="simple-step">
-            <span class="step-no">3</span>
-            <div><b>安全な形に変換</b><small>必要な部分だけ残して、個人情報などを隠します</small></div>
-          </div>
-          <div class="simple-step">
-            <span class="step-no">4</span>
-            <div><b>AIに相談する</b><small>送ってよい内容だけを使って質問します</small></div>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <div class="section-head">
-          <div>
-            <div class="label">ためしてみる</div>
-            <h3>架空データで操作</h3>
-          </div>
-        </div>
-
-        <div class="action-grid">
-          <button class="action-card" data-action="scan" type="button">
-            <span class="action-icon">⌕</span>
-            <span><b>危ない情報を見つける</b><small>名前・電話・金額をチェック</small></span>
-          </button>
-          <button class="action-card" data-action="mask" type="button">
-            <span class="action-icon">◫</span>
-            <span><b>名前や電話を隠す</b><small>実データを安全な表示へ変更</small></span>
-          </button>
-          <button class="action-card" data-action="prompt" type="button">
-            <span class="action-icon">✦</span>
-            <span><b>AIに聞く内容を作る</b><small>実値を入れずに相談文を作成</small></span>
-          </button>
-          <button class="action-card" data-action="policy" type="button">
-            <span class="action-icon">≡</span>
-            <span><b>守るルールを見る</b><small>何を送らないか確認</small></span>
-          </button>
-        </div>
-      </section>
-
-      <section class="demo-card" id="demoPanel">
+      <section class="demo-card" id="demoPanel" aria-labelledby="demo-title">
         <div class="demo-head">
-          <div>
-            <div class="label">架空データのみ</div>
-            <h3>Excelのような表で確認</h3>
-          </div>
-          <button id="resetDemo" class="ghost-btn" type="button">元に戻す</button>
+          <div><div class="label">操作デモ</div><h2 id="demo-title">AIに渡す前に確認</h2></div>
+          <button id="resetDemo" class="ghost-btn" type="button" disabled>最初に戻す</button>
         </div>
-        <div class="table-wrap" aria-label="架空のデモデータ">
+        <div class="action-grid" role="group" aria-label="デモの手順">
+          <button class="action-card" data-action="scan" type="button" aria-pressed="false"><span class="action-icon" aria-hidden="true">1</span><span><b>確認する</b><small>隠す項目を確認</small></span></button>
+          <button class="action-card" data-action="mask" type="button" aria-pressed="false" disabled><span class="action-icon" aria-hidden="true">2</span><span><b>伏せる</b><small>名前・電話・金額</small></span></button>
+          <button class="action-card" data-action="prompt" type="button" aria-pressed="false" disabled><span class="action-icon" aria-hidden="true">3</span><span><b>相談文を作る</b><small>元の値を含めない</small></span></button>
+        </div>
+        <p id="stepStatus" class="step-status" role="status">「確認する」からお試しください。</p>
+        <div class="table-wrap" tabindex="0" aria-label="架空のデモデータ">
           <table>
-            <thead>
-              <tr><th>顧客名</th><th>電話番号</th><th>売上</th><th>未収</th></tr>
-            </thead>
+            <caption id="tableCaption">元の表（すべて架空）</caption>
+            <thead><tr><th scope="col">顧客名</th><th scope="col">電話番号</th><th scope="col">売上</th><th scope="col">未収</th></tr></thead>
             <tbody id="demoTable"></tbody>
           </table>
         </div>
-        <div class="result-box" id="resultBox">
-          <div class="result-title">まだ何もしていません</div>
-          <p>上のボタンを押すと、架空データだけを使って動作を確認できます。</p>
-        </div>
+        <section class="result-box" id="draftBox" aria-labelledby="draft-title" hidden>
+          <h3 id="draft-title" class="result-title">相談文の下書き</h3>
+          <p id="draftText"></p>
+          <p class="draft-note">下書きを表示するだけです。AIへの送信は行いません。</p>
+        </section>
       </section>
-
-      <section class="policy-card">
-        <div class="section-head compact">
-          <div>
-            <div class="label">アプリが自動で守ること</div>
-            <h3>利用者が覚えなくていいルール</h3>
-          </div>
-        </div>
+      <details class="policy-card" id="policy">
+        <summary>このデモで扱えること</summary>
         <ul class="policy-list">
-          <li><span>01</span><div><b>実データをそのままAIへ送らない</b><small>顧客名、電話番号、売上、仕入、未収などを自動で止めます</small></div></li>
-          <li><span>02</span><div><b>隠す処理はPCの中で行う</b><small>変換前の実データをクラウドへ出さない設計にします</small></div></li>
-          <li><span>03</span><div><b>AIには必要な形だけ渡す</b><small>表の構造や相談内容だけにして、実際の値は外します</small></div></li>
-          <li><span>04</span><div><b>外へ出す必要がある時は勝手に進めない</b><small>何を・どこへ・なぜ送るかを表示して確認を求めます</small></div></li>
+          <li><span>01</span><div><b>架空の表を使って確認</b><small>実データの入力、ファイルの読み込みには対応していません。</small></div></li>
+          <li><span>02</span><div><b>伏せ字と下書きを画面内で表示</b><small>電話番号と金額はすべて隠します。対応表の保存・実データの復元はこのデモの対象外です。</small></div></li>
+          <li><span>03</span><div><b>外部AIにはつなぎません</b><small>処理はブラウザ内で完結します。外部AIに送るボタンはありません。</small></div></li>
         </ul>
-      </section>
-
-      <section class="roadmap-card">
-        <div class="label">これから追加</div>
-        <h3>Excel中心の実用版へ</h3>
-        <div class="roadmap-row">
-          <span class="roadmap-chip active">見やすい画面</span>
-          <span class="roadmap-chip">Excelを開く</span>
-          <span class="roadmap-chip">自動チェック</span>
-          <span class="roadmap-chip">安全変換</span>
-          <span class="roadmap-chip">AI相談</span>
-          <span class="roadmap-chip">結果を保存</span>
-        </div>
-      </section>
+      </details>
     </main>
-
-    <nav class="bottom-nav" aria-label="メインナビゲーション">
-      <button class="nav-item active" type="button" data-nav="home"><span>⌂</span><small>ホーム</small></button>
-      <button class="nav-item" type="button" data-nav="guard"><span>◆</span><small>安全確認</small></button>
-      <button class="nav-item" type="button" data-nav="history"><span>◷</span><small>作業履歴</small></button>
-      <button class="nav-item" type="button" data-nav="settings"><span>⚙</span><small>設定</small></button>
-    </nav>
   </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js" defer></script>
 </body>
 </html>
