@@ -12,6 +12,12 @@ async function checkViewport(browser, name, viewport) {
   const page = await context.newPage();
   const consoleErrors = [];
   const pageErrors = [];
+  const outsideRequests = [];
+  const origin = new URL(pageUrl).origin;
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if ((url.protocol === 'http:' || url.protocol === 'https:') && url.origin !== origin) outsideRequests.push(url.origin);
+  });
   page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
   page.on('pageerror', err => pageErrors.push(String(err)));
 
@@ -21,36 +27,44 @@ async function checkViewport(browser, name, viewport) {
   await page.waitForFunction(() => document.querySelectorAll('#demoTable tr').length === 3);
 
   const title = await page.title();
-  if (title !== 'AI Data Guard') throw new Error(`${name}: unexpected title: ${title}`);
+  if (title !== 'AI Data Guard｜架空データで試す') throw new Error(`${name}: unexpected title: ${title}`);
   if ((await page.locator('h1').innerText()).trim() !== 'AI Data Guard') throw new Error(`${name}: h1 mismatch`);
+  if (!await page.getByText('架空データ専用です', { exact: true }).isVisible()) throw new Error(`${name}: dummy-only notice missing`);
+  if (await page.locator('input, textarea, form').count()) throw new Error(`${name}: public demo must not accept real data`);
 
-  await page.click('[data-action="scan"]');
-  await page.waitForFunction(() => document.querySelector('#resultBox')?.textContent.includes('4種類の注意項目'));
-  if (await page.locator('#demoTable .flagged').count() < 4) throw new Error(`${name}: scan did not flag demo data`);
+  const scan = page.locator('[data-action="scan"]');
+  const mask = page.locator('[data-action="mask"]');
+  const prompt = page.locator('[data-action="prompt"]');
+  if (!await mask.isDisabled() || !await prompt.isDisabled()) throw new Error(`${name}: steps not gated`);
 
-  await page.click('[data-action="mask"]');
-  await page.waitForFunction(() => document.querySelector('#demoTable')?.textContent.includes('顧客_001'));
-  if (await page.locator('#demoTable .masked').count() < 8) throw new Error(`${name}: mask action did not mask demo data`);
-
-  await page.click('[data-action="prompt"]');
-  await page.waitForFunction(() => document.querySelector('#resultBox')?.textContent.includes('AIへ聞く内容だけ'));
+  await scan.click();
+  if (await page.locator('#demoTable .flagged').count() !== 12) throw new Error(`${name}: scan did not flag all demo cells`);
+  await mask.click();
+  const rows = page.locator('#demoTable');
+  if (await rows.locator('td.masked').count() !== 12 || !await rows.getByText('顧客-001', { exact: true }).isVisible()) throw new Error(`${name}: mask did not replace all cells`);
+  if (/000-|¥|架空顧客/.test(await rows.innerText())) throw new Error(`${name}: mask exposed a demo source value`);
+  await prompt.click();
+  if (!await page.locator('#draftBox').isVisible() || !/未収/.test(await page.locator('#draftText').innerText())) throw new Error(`${name}: draft did not appear`);
+  if (/000-|¥|架空顧客/.test(await rows.innerText()) || /000-|¥|架空顧客/.test(await page.locator('#draftText').innerText())) throw new Error(`${name}: draft exposed a demo source value`);
+  await page.screenshot({ path: path.join(outDir, `${name}.png`), fullPage: true });
+  await page.locator('#resetDemo').click();
+  if (await page.locator('#draftBox').isVisible() || !await rows.getByText('000-0000-0001', { exact: true }).isVisible()) throw new Error(`${name}: reset did not restore initial demo`);
 
   const geometry = await page.evaluate(() => ({
     bodyWidth: document.body.scrollWidth,
     viewportWidth: window.innerWidth,
     rows: document.querySelectorAll('#demoTable tr').length,
     actions: document.querySelectorAll('[data-action]').length,
-    navItems: document.querySelectorAll('[data-nav]').length,
     serviceWorker: 'serviceWorker' in navigator
   }));
   if (geometry.bodyWidth > geometry.viewportWidth + 4) {
     throw new Error(`${name}: body overflows viewport (${geometry.bodyWidth} > ${geometry.viewportWidth})`);
   }
+  if (outsideRequests.length) throw new Error(`${name}: third-party requests: ${JSON.stringify(outsideRequests)}`);
   if (consoleErrors.length || pageErrors.length) {
     throw new Error(`${name}: runtime errors: ${JSON.stringify({ consoleErrors, pageErrors })}`);
   }
 
-  await page.screenshot({ path: path.join(outDir, `${name}.png`), fullPage: true });
   await context.close();
   return geometry;
 }
